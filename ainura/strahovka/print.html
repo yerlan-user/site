@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Памятка по туристической страховке</title>
+<!-- Шаблон для PDF. Формат страницы узкий, шрифт крупный — чтобы файл читался с телефона без увеличения.
+     PDF собирается командой: node tools/build-pdf.js -->
+<style>
+@page{size:110mm 200mm;margin:9mm 8mm 11mm}
+*{box-sizing:border-box}
+body{margin:0;font:11.5pt/1.45 "Liberation Sans",Arial,"DejaVu Sans",sans-serif;color:#16302F}
+h1{font:400 21pt/1.15 "Liberation Serif","DejaVu Serif",Georgia,serif;color:#0C5A5F;margin:0 0 4pt}
+.sub{color:#5B6E6C;font-size:10.5pt;margin:0 0 10pt}
+.memo-sec{margin-top:14pt}
+.memo-sec .num{display:block;break-after:avoid;font-size:8.5pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#B98F55}
+h2{font:400 17pt/1.2 "Liberation Serif","DejaVu Serif",Georgia,serif;color:#0C5A5F;margin:1pt 0 5pt;break-after:avoid}
+h3{font-size:11.5pt;margin:0 0 3pt;break-after:avoid}
+p{margin:0 0 6pt}
+.memo-sec>p{color:#5B6E6C}
+.memo-list{list-style:none;padding:0;margin:0}
+.memo-list li{position:relative;padding:5pt 0 5pt 17pt;border-bottom:.5pt solid #E7DFD0;break-inside:avoid}
+.memo-list li::before{content:"";position:absolute;left:0;top:7.5pt;width:9pt;height:9pt;border:1.2pt solid #0C5A5F;border-radius:2pt}
+.memo-list b{display:block}
+.memo-list span{color:#3f5452}
+.callout{border-radius:7pt;padding:8pt 9pt;margin:0 0 8pt;break-inside:avoid}
+.callout p:last-child{margin-bottom:0}
+.callout.red{background:#FBEAE4;border:1pt solid #B4472C}
+.callout.red h3{color:#B4472C}
+.callout.teal{background:#E2EFEE;border:1pt solid #9cc4c1}
+.callout.sand{background:#F3E9D8}
+.big{font-size:14pt;font-weight:700}
+a{color:#0C5A5F;text-decoration:none}
+.em-table{display:grid;grid-template-columns:1fr 1fr;gap:1pt 12pt;margin:4pt 0 6pt}
+.em-table div{display:flex;justify-content:space-between;border-bottom:.5pt dashed #d9a999;padding:1.5pt 0}
+.memo-foot{margin-top:12pt;font-size:9.5pt;color:#5B6E6C}
+.sign{margin-top:8pt;padding-top:8pt;border-top:.5pt solid #E7DFD0;font-size:10.5pt}
+</style>
+</head>
+<body>
+<h1>Страховка в поездке</h1>
+<p class="sub">Памятка путешественнику от Айнуры, вашего турагента</p>
+<div id="memo"></div>
+<div class="sign" id="sign"></div>
+<script src="../config.js"></script>
+<script src="../assets/memo.js"></script>
+<script>
+Memo.render(document.getElementById('memo'));
+(function () {
+  var c = SITE.contacts, out = ['Вопросы по поездке — Айнура, ваш турагент.'];
+  if (c.whatsapp) out.push('WhatsApp: +' + String(c.whatsapp).replace(/\D/g, ''));
+  if (c.instagram) out.push('Instagram: @' + c.instagram.replace(/^@/, ''));
+  if (c.email) out.push(c.email);
+  if (c.hours) out.push(c.hours);
+  document.getElementById('sign').textContent = out.join(' · ');
+})();
+</script>
+</body>
+</html>

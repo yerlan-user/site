@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru" data-root="" data-page="tours">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Айнура — ваш турагент. Подбор туров из Казахстана</title>
+<meta name="description" content="Айнура, персональный турагент: подберу тур под ваши даты и бюджет, помогу со страховкой и интернетом в поездке. Запрос в WhatsApp за минуту.">
+<meta property="og:title" content="Айнура — ваш турагент">
+<meta property="og:description" content="Подбор туров под ваши даты и бюджет, памятка по страховке и eSIM для поездки.">
+<meta property="og:image" content="img/hero.jpg">
+<meta name="theme-color" content="#0C5A5F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Prata&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="hdr" id="hdr"></header>
+
+<main>
+  <section class="hero">
+    <img src="img/hero.jpg" alt="Берег моря на закате" width="1800" height="1200" fetchpriority="high">
+    <div class="wrap">
+      <h1>Куда хотите поехать?</h1>
+      <p>Я Айнура, ваш турагент. Подберу тур под ваши даты и бюджет, помогу разобраться со страховкой и выбрать интернет для поездки.</p>
+      <div class="hero-cta">
+        <button class="btn btn-light" type="button" data-open-tour>Подобрать тур</button>
+        <a class="btn btn-glass" href="#tury">Посмотреть направления</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="quick">
+    <div class="wrap quick-in">
+      <a href="strahovka/">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        Прочитать памятку по страховке<span class="arr" aria-hidden="true">→</span>
+      </a>
+      <a href="esim/">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><rect x="10" y="12" width="5" height="5" rx="1"/></svg></span>
+        Купить eSIM<span class="arr" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+
+  <section class="sec" id="tury">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Направления</p>
+        <h2>Куда чаще всего летают из Казахстана</h2>
+        <p>Выберите страну — она сама подставится в запрос. Если вашей страны здесь нет, просто напишите мне: подбираю туры и в другие направления.</p>
+      </div>
+      <div class="grid grid-3" id="directions"></div>
+    </div>
+  </section>
+
+  <section class="sec band" id="offers-sec" hidden>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Сейчас советую</p>
+        <h2>Предложения от Айнуры</h2>
+      </div>
+      <div class="grid grid-3" id="offers"></div>
+    </div>
+  </section>
+
+  <section class="sec band">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Как это работает</p>
+        <h2>Три шага до отпуска</h2>
+      </div>
+      <ol class="steps">
+        <li><b>Вы отправляете запрос</b><span>Короткая форма: откуда, куда, когда, сколько человек и какой бюджет. Это занимает минуту.</span></li>
+        <li><b>Я присылаю варианты</b><span>В WhatsApp — несколько туров с ценами в тенге и моими комментариями: чем отличаются и что бы выбрала я.</span></li>
+        <li><b>Бронируем и готовимся</b><span>Оформляю тур, присылаю документы, напоминаю про страховку и интернет. Остаюсь на связи в поездке.</span></li>
+      </ol>
+      <p style="margin-top:26px"><button class="btn btn-primary" type="button" data-open-tour>Подобрать тур</button></p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Уже купили тур?</p>
+        <h2>Два полезных раздела для поездки</h2>
+      </div>
+      <div class="svc">
+        <a href="strahovka/">
+          <h3>Страховка в поездке</h3>
+          <p>Что проверить в полисе до вылета, куда звонить, если нужна помощь, и какие документы сохранить.</p>
+          <span class="more">Открыть памятку →</span>
+        </a>
+        <a class="dark" href="esim/">
+          <h3>Интернет за границей</h3>
+          <p>Туристическая eSIM: выбираете страну и пакет, устанавливаете дома — и после прилёта вы на связи.</p>
+          <span class="more">Выбрать eSIM →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band" id="obo-mne">
+    <div class="wrap about">
+      <div class="about-ph" id="about-photo"></div>
+      <div class="about-t">
+        <p class="eyebrow">Обо мне</p>
+        <h2>Здравствуйте, я Айнура</h2>
+        <div id="about-text"></div>
+        <a class="btn btn-wa" data-wa="Айнура, здравствуйте! Хочу задать вопрос.">Написать мне</a>
+        <ul class="contacts" id="about-contacts"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="reviews-sec" hidden>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Отзывы</p>
+        <h2>Что говорят путешественники</h2>
+      </div>
+      <div class="grid grid-3" id="reviews"></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="cta">
+        <h2>Расскажите, какой отдых вы хотите</h2>
+        <p>Заполните короткую форму — и я пришлю варианты в WhatsApp.</p>
+        <button class="btn btn-light" type="button" data-open-tour>Подобрать тур</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="ftr" id="ftr"></footer>
+<script src="config.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

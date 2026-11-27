@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru" data-root="../" data-page="esim">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Интернет за границей — туристическая eSIM от Айнуры</title>
+<meta name="description" content="Туристическая eSIM для поездки: выберите страну и пакет интернета, цены в тенге. Установите дома и будьте на связи сразу после прилёта.">
+<meta name="theme-color" content="#0C5A5F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Prata&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="hdr" id="hdr"></header>
+
+<main>
+  <div class="page-top">
+    <div class="wrap">
+      <h1>Интернет за границей</h1>
+      <p class="lead">eSIM — это сим-карта без пластика. Вы получаете QR-код, устанавливаете её дома и после прилёта сразу выходите в интернет. Ваша обычная сим-карта остаётся в телефоне.</p>
+      <div class="search">
+        <label for="esim-q">Куда вы едете?</label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="esim-q" placeholder="Начните вводить страну" autocomplete="off">
+      </div>
+      <div class="countries" id="esim-countries" role="group" aria-label="Страны"></div>
+      <div class="empty" id="esim-empty" hidden>
+        <p><b>Этой страны пока нет в списке.</b> Напишите Айнуре — она подберёт eSIM для вашей поездки.</p>
+        <a class="btn btn-wa btn-sm" id="esim-empty-wa">Спросить в WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="flowbar">
+    <div class="wrap">
+      <ol class="flow" id="esim-flow" aria-label="Шаги покупки">
+        <li>Страна</li><li>Пакет</li><li>Совместимость</li><li>Оплата</li><li>eSIM и инструкция</li>
+      </ol>
+    </div>
+  </div>
+
+  <section class="sec" id="esim-packages-sec" hidden style="padding-bottom:24px">
+    <div class="wrap">
+      <div class="sec-head"><p class="eyebrow">Шаг 2</p><h2 id="esim-packages-title"></h2></div>
+      <p class="demo" id="esim-demo" hidden>Пакеты и цены показаны для примера. Точную стоимость Айнура подтвердит до оплаты.</p>
+      <div class="grid grid-3" id="esim-packages"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="esim-order-sec" hidden style="padding-top:32px">
+    <div class="wrap">
+      <div class="order">
+        <div class="box" id="esim-compat">
+          <p class="eyebrow">Шаг 3</p>
+          <h3>Проверьте, что телефон подходит</h3>
+          <p>eSIM работает не на всех телефонах. Проверка занимает минуту.</p>
+          <ol>
+            <li>Наберите на телефоне <b>*#06#</b>, как обычный звонок.</li>
+            <li>Если на экране есть строка <b>EID</b> — телефон поддерживает eSIM.</li>
+            <li>Телефон не должен быть привязан к одному оператору. Если вы свободно меняете в нём сим-карты, всё в порядке.</li>
+          </ol>
+          <details>
+            <summary>Какие телефоны обычно подходят</summary>
+            <ul>
+              <li>iPhone XR, XS и новее.</li>
+              <li>Samsung Galaxy S20 и новее, серии Z Fold и Z Flip.</li>
+              <li>Google Pixel 3 и новее.</li>
+              <li>Многие новые модели Xiaomi, Honor, Huawei, Oppo — проверяйте по строке EID.</li>
+              <li>Телефоны, выпущенные для рынка Китая, часто не поддерживают eSIM, даже если это iPhone.</li>
+            </ul>
+          </details>
+          <label class="check" style="margin-top:12px"><input type="checkbox" id="esim-ok"><span><b>Я проверил: мой телефон поддерживает eSIM</b></span></label>
+          <p class="hint" style="font-size:14px;color:var(--muted)">Не уверены? <a id="esim-ask">Спросите Айнуру</a> — назовите модель телефона.</p>
+        </div>
+
+        <div class="box" id="esim-summary">
+          <p class="eyebrow">Шаг 4</p>
+          <h3>Ваш заказ</h3>
+          <dl class="sum" id="esim-sum"></dl>
+          <div class="fld" style="margin-top:14px;max-width:220px"><span class="lbl" id="l-qty">Сколько eSIM</span>
+            <div class="stepper" role="group" aria-labelledby="l-qty"><button type="button" id="qty-minus" aria-label="Меньше">−</button><output id="qty">1</output><button type="button" id="qty-plus" aria-label="Больше">+</button></div>
+            <span class="hint">Одна eSIM — на один телефон.</span>
+          </div>
+          <div class="callout teal" style="margin:16px 0 0"><h3>Когда устанавливать и включать</h3><p id="esim-install"></p></div>
+          <div class="total"><span>Итого к оплате</span><b id="esim-total"></b></div>
+        </div>
+
+        <div class="box" id="esim-pay">
+          <div id="pay-manual">
+            <h3>Как вы оплатите и получите eSIM</h3>
+            <ol id="manual-steps"></ol>
+          </div>
+          <div id="pay-online" hidden>
+            <h3>Куда отправить eSIM</h3>
+            <div class="fld"><label for="esim-email">Ваш e-mail</label>
+              <input type="email" id="esim-email" placeholder="name@mail.kz" autocomplete="email" inputmode="email"></div>
+            <div class="fld" style="margin-top:12px"><span class="lbl">Ваш телефон</span>
+              <div class="radio">
+                <label><input type="radio" name="device" value="iPhone" checked><span>iPhone</span></label>
+                <label><input type="radio" name="device" value="Android"><span>Android</span></label>
+              </div></div>
+            <p style="margin-top:12px;color:var(--muted);font-size:15px">После подтверждения платежа на этот e-mail придёт QR-код или ссылка на установку eSIM и инструкция для вашего телефона.</p>
+          </div>
+          <p class="err" id="esim-err" role="alert" hidden style="margin-top:12px"></p>
+          <button class="btn btn-wa btn-block" type="button" id="esim-buy" style="margin-top:16px"></button>
+          <p class="note" id="esim-buy-note"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band">
+    <div class="wrap">
+      <div class="sec-head"><p class="eyebrow">Шаг 5</p><h2>Как установить eSIM</h2>
+        <p>Точная инструкция придёт вместе с QR-кодом. Общий порядок такой.</p></div>
+      <div class="faq">
+        <details>
+          <summary>На iPhone</summary>
+          <div><ol>
+            <li>Подключитесь к Wi-Fi.</li>
+            <li>Откройте «Настройки» → «Сотовая связь» → «Добавить eSIM».</li>
+            <li>Выберите «Использовать QR-код» и наведите камеру на код. Если код на этом же телефоне — нажмите на ссылку из сообщения или введите данные вручную.</li>
+            <li>Назовите тариф, например «Поездка». Для звонков и SMS оставьте основную сим-карту.</li>
+            <li>После прилёта выберите eSIM для сотовых данных и включите для неё «Роуминг данных».</li>
+          </ol></div>
+        </details>
+        <details>
+          <summary>На Android</summary>
+          <div><ol>
+            <li>Подключитесь к Wi-Fi.</li>
+            <li>Откройте «Настройки» → «Подключения» или «Сеть и интернет» → «SIM-карты» → «Добавить eSIM».</li>
+            <li>Отсканируйте QR-код или введите код активации вручную.</li>
+            <li>После прилёта выберите eSIM для мобильного интернета и включите для неё роуминг данных.</li>
+          </ol><p style="margin-top:8px">Названия пунктов немного отличаются на разных телефонах.</p></div>
+        </details>
+        <details>
+          <summary>Что важно помнить</summary>
+          <div><ol>
+            <li>QR-код устанавливается один раз. Не удаляйте eSIM из телефона до конца поездки.</li>
+            <li>На основной сим-карте выключите роуминг данных, чтобы не платить своему оператору.</li>
+            <li>WhatsApp и Telegram продолжат работать с вашим обычным номером.</li>
+          </ol></div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="ftr" id="ftr"></footer>
+<script src="../config.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/esim.js"></script>
+</body>
+</html>

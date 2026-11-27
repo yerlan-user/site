@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru" data-root="../" data-page="insurance">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Страховка в поездке — памятка от Айнуры</title>
+<meta name="description" content="Что проверить в туристической страховке до вылета, что делать, если нужна помощь за границей, и какие документы сохранить для возмещения.">
+<meta name="theme-color" content="#0C5A5F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Prata&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="hdr" id="hdr"></header>
+
+<main>
+  <div class="page-top">
+    <div class="wrap">
+      <a class="sos" href="#pomoshch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+        <span>Уже в поездке? Что делать, если нужна помощь</span><span class="arr" aria-hidden="true">↓</span>
+      </a>
+      <h1>Страховка в поездке</h1>
+      <p class="lead">Короткая памятка: что проверить до вылета, как получить помощь за границей и как вернуть расходы. Сохраните её в телефон — она пригодится без интернета.</p>
+      <div class="toolbar">
+        <a class="btn btn-primary" id="pdf-btn" href="pamyatka-strahovka.pdf" download="Памятка по страховке.pdf">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+          Сохранить памятку в PDF</a>
+        <a class="btn btn-ghost" data-wa="Айнура, здравствуйте! У меня вопрос по страховке.">Задать вопрос Айнуре</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <nav class="toc" aria-label="Разделы памятки">
+      <a href="#do-vyleta">1. До вылета</a>
+      <a href="#pomoshch">2. Если нужна помощь</a>
+      <a href="#posle">3. После обращения</a>
+    </nav>
+    <div class="memo" id="memo"></div>
+
+    <div class="toolbar" style="margin:8px 0 40px">
+      <a class="btn btn-primary" href="pamyatka-strahovka.pdf" download="Памятка по страховке.pdf">Сохранить памятку в PDF</a>
+      <a class="btn btn-ghost" data-wa="Айнура, здравствуйте! У меня вопрос по страховке.">Задать вопрос Айнуре</a>
+    </div>
+  </div>
+</main>
+
+<footer class="ftr" id="ftr"></footer>
+<script src="../config.js"></script>
+<script src="../assets/memo.js"></script>
+<script>Memo.render(document.getElementById('memo'));</script>
+<script src="../assets/site.js"></script>
+</body>
+</html>
