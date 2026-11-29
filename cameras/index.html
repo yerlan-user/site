@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Камеры Астаны онлайн — Ерлан Сакенов</title>
+<meta name="description" content="Все открытые онлайн-камеры Астаны на одной странице: Хан Шатыр, кухни пиццерий и другие официальные трансляции в прямом эфире.">
+<meta property="og:title" content="Камеры Астаны онлайн">
+<meta property="og:description" content="Все открытые онлайн-камеры Астаны на одной странице — улица и помещения, прямой эфир.">
+<meta property="og:image" content="https://sakenov.kz/cover.jpg">
+<meta property="og:url" content="https://sakenov.kz/cameras/">
+<link rel="canonical" href="https://sakenov.kz/cameras/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Видеостена: шапка с часами Астаны, фильтры, затем сетка карточек-камер. Цвета — те же, что на главной (небесный и золото флага). */
+  :root {
+    --bg: #f3f6f7; --card: #ffffff; --text: #12191c; --muted: #5d6b70;
+    --line: #dde5e8; --sky: #00a3bd; --sky-ink: #007d92; --gold: #f2b705; --live: #e5383b; --screen: #0b1114;
+    --shadow: 0 1px 2px rgba(10,40,50,.05), 0 8px 24px rgba(10,40,50,.06);
+    --display: Unbounded, "Arial Black", system-ui, sans-serif;
+    --body: Manrope, system-ui, -apple-system, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1316; --card: #151d21; --text: #eef3f5; --muted: #93a3a9;
+      --line: #233035; --sky: #2cc3dc; --sky-ink: #2cc3dc; --gold: #f5c430; --live: #ff5a5d; --screen: #05090b; --shadow: none; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1316; --card: #151d21; --text: #eef3f5; --muted: #93a3a9;
+    --line: #233035; --sky: #2cc3dc; --sky-ink: #2cc3dc; --gold: #f5c430; --live: #ff5a5d; --screen: #05090b; --shadow: none; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 16px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  main { max-width: 1240px; margin: 0 auto; padding-block: 20px 64px; }
+  a { color: var(--sky-ink); }
+
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; margin-bottom: 28px; }
+  .top a { text-decoration: none; font-weight: 600; }
+  .clock { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .clock b { color: var(--text); font-weight: 700; }
+
+  header { margin-bottom: 24px; border-bottom: 4px solid var(--gold); padding-bottom: 24px; }
+  h1 { font-family: var(--display); font-size: clamp(28px, 6vw, 52px); line-height: 1.08; font-weight: 700; margin: 0 0 12px; letter-spacing: -.02em; text-wrap: balance; }
+  h1 span { color: var(--sky-ink); }
+  .lead { color: var(--muted); margin: 0; max-width: 62ch; }
+  .lead b { color: var(--text); }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+  .chip {
+    font: 600 14px var(--body); color: var(--text); background: var(--card); border: 1px solid var(--line);
+    border-radius: 999px; padding: 8px 14px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center;
+  }
+  .chip small { color: var(--muted); font-size: 12px; font-weight: 600; }
+  .chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .chip[aria-pressed="true"] small { color: inherit; opacity: .7; }
+  .chip:focus-visible, .btn:focus-visible, .play:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+
+  section { margin-top: 36px; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  h2 { font-family: var(--display); font-size: 18px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+  .sec-note { color: var(--muted); font-size: 14px; margin: 4px 0 0; max-width: 70ch; }
+  .btn {
+    font: 600 13px var(--body); color: var(--sky-ink); background: transparent; border: 1px solid var(--line);
+    border-radius: 10px; padding: 7px 12px; cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--sky); }
+
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+  .grid.big { grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); }
+
+  .cam { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; min-width: 0; }
+  .screen { position: relative; aspect-ratio: 16 / 9; background: var(--screen); color: #dfe8eb; }
+  .screen video, .screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; object-fit: cover; background: var(--screen); }
+  .play {
+    position: absolute; inset: 0; width: 100%; height: 100%; border: 0; cursor: pointer; color: inherit; font: 600 14px var(--body);
+    display: grid; place-content: center; justify-items: center; gap: 10px;
+    background: radial-gradient(120% 90% at 50% 0%, #17323a 0%, var(--screen) 70%);
+  }
+  .play svg { width: 46px; height: 46px; padding: 13px; border-radius: 50%; background: rgba(255,255,255,.1); fill: currentColor; transition: background .15s ease, transform .15s ease; }
+  .play:hover svg { background: var(--sky); transform: scale(1.06); color: #04181c; }
+  .msg { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 16px; font-size: 14px; background: var(--screen); }
+  .msg .btn { color: #dfe8eb; border-color: rgba(255,255,255,.25); }
+  .badge {
+    position: absolute; top: 10px; left: 10px; z-index: 2; pointer-events: none;
+    font: 700 11px var(--body); letter-spacing: .08em; text-transform: uppercase; color: #fff;
+    background: rgba(0,0,0,.55); border-radius: 6px; padding: 4px 8px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--live); animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .badge i { animation: none; } .play svg { transition: none; } }
+
+  .info { padding: 12px 14px 14px; display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+  .info > div { min-width: 0; }
+  .title { font-weight: 700; overflow-wrap: anywhere; }
+  .place { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  .tag { flex: none; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; margin-top: 2px; }
+
+  .about { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 24px; color: var(--muted); font-size: 14px; max-width: 78ch; }
+  .about h2 { color: var(--text); margin-bottom: 10px; }
+  .about p { margin: 0 0 10px; }
+  footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a href="/">← Ерлан Сакенов</a>
+    <span class="clock">Астана · <b id="clock">--:--:--</b></span>
+  </div>
+
+  <header>
+    <h1>Камеры Астаны <span>онлайн</span></h1>
+    <p class="lead">Все открытые трансляции города на одной странице: <b id="count"></b>. Только камеры, которые владельцы сами выложили в общий доступ.</p>
+  </header>
+
+  <div class="filters" id="filters" role="group" aria-label="Фильтр камер"></div>
+  <div id="sections"></div>
+
+  <div class="about">
+    <h2>О странице</h2>
+    <p>Здесь собраны только официальные публичные трансляции — те, что владельцы камер сами встроили на свои сайты или открыли для просмотра. Закрытые и взломанные камеры не публикуются.</p>
+    <p>Городская система «Сергек», камеры полиции и акимата в открытом доступе не транслируются. Камеры на платных трассах вокруг столицы публикует «КазАвтоЖол» на <a href="https://kaztoll.kz/" target="_blank" rel="noopener">kaztoll.kz</a>.</p>
+    <p>Знаете открытую камеру Астаны, которой здесь нет? Напишите в <a href="https://t.me/YerlanSakenov" target="_blank" rel="noopener">Telegram</a> — добавлю. Новости города: <a href="https://t.me/myastanacity" target="_blank" rel="noopener">@myastanacity</a>.</p>
+    <p>Список проверен 29 ноября 2026 года.</p>
+  </div>
+  <footer id="footer"></footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<script>
+  // ===== Редактируйте только этот блок =====
+  // kind: "hls" — прямой поток .m3u8 (играет сразу); "iframe" — плеер владельца (включается по клику).
+  // where: "out" — улица, "in" — помещение.
+  const IV = id => `https://open.ivideon.com/embed/v3/?server=${id.split(":")[0]}&camera=${id.split(":")[1] || 0}&width=&height=&lang=ru&ap=1`;
+  const GZ = cam => `https://cabinet.glazok.kz/embed/v2/?server=100-pSVOGsxeGuQkxVOnCv6GHk&camera=${cam}&width=&height=&lang=ru&ap=1`;
+
+  const SECTIONS = [
+    {
+      id: "city", title: "Город", big: true,
+      note: "ТРЦ «Хан Шатыр», проспект Туран, 37. Камеры торгового центра — снаружи и внутри.",
+      cams: [
+        { kind: "hls", where: "in", title: "Хан Шатыр — атриум", place: "ТРЦ «Хан Шатыр», вид сверху на этажи", src: "https://shatyr-stream.smarty.kz/cam1/index.m3u8" },
+        { kind: "hls", where: "out", title: "Хан Шатыр — вход и площадь", place: "ТРЦ «Хан Шатыр», главная лестница", src: "https://shatyr-stream.smarty.kz/cam2/index.m3u8" },
+      ],
+    },
+    {
+      id: "kitchens", title: "Кухни пиццерий",
+      note: "Официальные камеры «Додо Пиццы»: сеть сама показывает кухни всех своих пиццерий. Часть камер отдаёт видео в H.265 — оно идёт в Safari и в свежих Chrome и Edge.",
+      cams: [
+        ["пр. Мангилик Ел, 47", "100-JbGiBtHAwdifydgHfvxwLY"],
+        ["ул. Кажымукана, 20А", "100-vCeFGKnh6OxQoCi2yHRbvh"],
+        ["ул. Алматы, 11", "100-xNIIAyHa9ipp7dgTPd73is:524288"],
+        ["пр. Кошкарбаева, 34", "100-OlIHmeGIshInUnOQpcYl9I:1703936"],
+        ["ул. Кунаева, 12/1", "100-RNiOf2yA8ybR131MnYIIDc"],
+        ["пр. Богенбай батыра, 34", "100-IGWJbHb3mrC2uRXjR9DkkC"],
+        ["ул. Мухамедханова, 6Б", "100-9gpYNZkvRh6ngdsazwMqMs"],
+        ["ул. Асфендиярова, 8А", "100-qjP6Sy02dtsyyPuWw7tLNo"],
+        ["пр. Туран, 53В", "100-5KIOZxSdNcjzSQCPFdKu1E"],
+        ["пр. Женис, 67", "100-e1jy70r0IYvVA4oBPkwEcX:524288"],
+        ["пр. Тауелсиздик, 39", "100-7NJUcabzenIz91J3iDuNXl"],
+        ["пр. Улы Дала, 71", "100-df15U8TsVcbKUbuL7L5pcs"],
+        ["ул. Анет баба, 9", "100-EJdOPqecQFDptPbvy6Cnqv"],
+        ["пр. Туран, 57А", "100-4ai6Uhiy7HH01VjHWViBPH"],
+        ["ул. Кумисбекова, 9А", "100-8hUyIYVTSsXL8EwG2lDgeN"],
+        ["пр. Мангилик Ел, 58", "100-UVdAne6PECV5GwVn7EfkNv"],
+        ["ул. Жургенова, 26", "100-CI5jhgYACm6caTNGnaIFNu"],
+        ["ул. Байтурсынова, 6", "100-nSS83r41c4ICWjQFp1xCIx"],
+        ["ул. Молдагалиева, 3", "100-9JNlYvcXnPVZS8cvOt9rMY"],
+        ["ул. Сыганак, 17Д", "100-Vccc0tOZsLOKZNxMKfICD7"],
+        ["ул. Бейбарыс Султан, 3", "100-C4CJonF97UinBKT4aQqiyd"],
+        ["пр. Туран, 37", "100-Lrm86ppwTt0FKWlELrfMCI"],
+      ].map(([addr, id]) => ({ kind: "iframe", where: "in", title: "Додо Пицца", place: addr, src: IV(id) })),
+    },
+    {
+      id: "off", title: "Сейчас не в эфире", off: true,
+      note: "Эти камеры раньше были открыты, но на момент проверки владельцы их отключили. Оставил здесь — можно нажать и проверить, не вернулись ли.",
+      cams: [
+        { kind: "iframe", where: "out", title: "Ailand — колесо обозрения", place: "Развлекательный центр «Думан»", src: GZ(65536) },
+        { kind: "iframe", where: "in", title: "Ailand — аквапарк", place: "Развлекательный центр «Думан»", src: GZ(131072) },
+        { kind: "iframe", where: "in", title: "Ailand — бассейн", place: "Развлекательный центр «Думан»", src: GZ(262144) },
+        { kind: "iframe", where: "in", title: "Океанариум — акулы и черепахи", place: "Ailand", src: GZ(393216) },
+        { kind: "iframe", where: "in", title: "Океанариум — под водой", place: "Ailand", src: GZ(458752) },
+        { kind: "iframe", where: "in", title: "Океанариум — тоннель", place: "Ailand", src: GZ(524288) },
+        { kind: "iframe", where: "in", title: "Ледовый дворец «Алау» — камера 1", place: "пр. Кабанбай батыра, 47", src: IV("100-xZHyIBOY6mEHAdLIulQSq0:131072") },
+        { kind: "iframe", where: "in", title: "Ледовый дворец «Алау» — камера 2", place: "пр. Кабанбай батыра, 47", src: IV("100-xZHyIBOY6mEHAdLIulQSq0:196608") },
+      ],
+    },
+  ];
+  // =========================================
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c);
+  const WHERE = { out: "Улица", in: "Помещение" };
+  const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  const cams = [];
+
+  document.getElementById("sections").innerHTML = SECTIONS.map(s => `
+    <section data-section="${s.id}">
+      <div class="sec-head">
+        <div><h2>${esc(s.title)}</h2>${s.note ? `<p class="sec-note">${esc(s.note)}</p>` : ""}</div>
+        ${s.cams.some(c => c.kind === "iframe") && !s.off ? `<button class="btn" data-all="${s.id}">Включить все</button>` : ""}
+      </div>
+      <div class="grid${s.big ? " big" : ""}">${s.cams.map(c => {
+        const i = cams.push({ ...c, section: s.id, off: !!s.off }) - 1;
+        return `<article class="cam" data-i="${i}" data-where="${c.where}">
+          <div class="screen"></div>
+          <div class="info"><div><div class="title">${esc(c.title)}</div><div class="place">${esc(c.place || "")}</div></div><span class="tag">${WHERE[c.where]}</span></div>
+        </article>`;
+      }).join("")}</div>
+    </section>`).join("");
+
+  const live = cams.filter(c => !c.off);
+  document.getElementById("count").textContent = `${live.length} ${plural(live.length, "камера", "камеры", "камер")}`;
+
+  // --- плееры ---
+  const badge = '<span class="badge"><i></i>Live</span>';
+  function fail(screen, i) {
+    screen.innerHTML = `<div class="msg"><span>Камера сейчас недоступна</span><button class="btn" data-retry="${i}">Попробовать снова</button></div>`;
+  }
+  function startHls(screen, i) {
+    const c = cams[i];
+    screen.innerHTML = `${badge}<video muted autoplay playsinline controls></video>`;
+    const v = screen.querySelector("video");
+    if (window.Hls && Hls.isSupported()) {
+      const h = new Hls({ liveDurationInfinity: true });
+      let tries = 0;
+      h.on(Hls.Events.ERROR, (_, d) => {
+        if (!d.fatal) return;
+        if (d.type === Hls.ErrorTypes.MEDIA_ERROR && tries++ < 2) return h.recoverMediaError();
+        if (d.type === Hls.ErrorTypes.NETWORK_ERROR && tries++ < 2) return setTimeout(() => h.startLoad(), 2000);
+        h.destroy(); fail(screen, i);
+      });
+      h.loadSource(c.src); h.attachMedia(v);
+    } else if (v.canPlayType("application/vnd.apple.mpegurl")) {
+      v.src = c.src; v.addEventListener("error", () => fail(screen, i), { once: true });
+    } else fail(screen, i);
+    v.play().catch(() => {});
+  }
+  function startFrame(screen, i) {
+    const c = cams[i];
+    screen.innerHTML = `<iframe src="${esc(c.src)}" title="${esc(c.title + " — " + (c.place || ""))}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+  }
+  function poster(screen, i) {
+    const c = cams[i];
+    screen.innerHTML = `<button class="play" data-play="${i}" aria-label="Смотреть: ${esc(c.title + ", " + (c.place || ""))}">${PLAY}<span>${c.off ? "Проверить" : "Смотреть"}</span></button>`;
+  }
+  const start = i => { const s = document.querySelector(`.cam[data-i="${i}"] .screen`); cams[i].kind === "hls" ? startHls(s, i) : startFrame(s, i); };
+
+  document.querySelectorAll(".cam").forEach(el => {
+    const i = +el.dataset.i, s = el.querySelector(".screen");
+    cams[i].kind === "hls" ? startHls(s, i) : poster(s, i);
+  });
+  document.addEventListener("click", e => {
+    const t = e.target.closest("[data-play],[data-retry],[data-all],[data-filter]");
+    if (!t) return;
+    if (t.dataset.play) start(+t.dataset.play);
+    else if (t.dataset.retry) start(+t.dataset.retry);
+    else if (t.dataset.all) { cams.forEach((c, i) => { if (c.section === t.dataset.all && document.querySelector(`.cam[data-i="${i}"] [data-play]`)) start(i); }); t.hidden = true; }
+    else if (t.dataset.filter) setFilter(t.dataset.filter);
+  });
+
+  // --- фильтры ---
+  const FILTERS = [["all", "Все"], ["out", "Улица"], ["in", "Помещения"]];
+  const filters = document.getElementById("filters");
+  filters.innerHTML = FILTERS.map(([k, n]) => `<button class="chip" data-filter="${k}" aria-pressed="${k === "all"}">${n} <small>${k === "all" ? live.length : live.filter(c => c.where === k).length}</small></button>`).join("");
+  function setFilter(k) {
+    filters.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.filter === k));
+    document.querySelectorAll(".cam").forEach(el => el.hidden = k !== "all" && el.dataset.where !== k);
+    document.querySelectorAll("section[data-section]").forEach(s => s.hidden = !s.querySelector(".cam:not([hidden])"));
+  }
+
+  // --- часы Астаны ---
+  const clock = document.getElementById("clock");
+  const fmt = new Intl.DateTimeFormat("ru-RU", { timeZone: "Asia/Almaty", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const tick = () => clock.textContent = fmt.format(new Date());
+  tick(); setInterval(tick, 1000);
+  document.getElementById("footer").textContent = `© ${new Date().getFullYear()} Ерлан Сакенов`;
+</script>
+</body>
+</html>
