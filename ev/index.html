@@ -139,7 +139,7 @@
 </div></header>
 
 <nav class="tabs" aria-label="Разделы"><div class="wrap">
-  <a href="#overview">Обзор</a><a href="#map-view">Карта</a><a href="#stations">Станции</a><a href="#players">Игроки</a><a href="#calc">Калькулятор</a>
+  <a href="#overview">Обзор</a><a href="#map-view">Карта</a><a href="#stations">Станции</a><a href="#players">Игроки</a><a href="#calc">Калькулятор</a><a href="#my-car">Моя машина</a>
 </div></nav>
 
 <main class="wrap">
@@ -189,6 +189,23 @@
       <div class="panel"><h2>Пять самых быстрых</h2><div class="tablewrap"><table id="t-fast"><thead></thead><tbody></tbody></table></div></div>
     </div>
     <div class="panel" id="c-sum"></div>
+  </section>
+  <section class="view" id="v-my-car" hidden>
+    <div class="panel"><h2>Geely Monjaro EM-i, европейская версия</h2>
+      <div class="calc">
+        <label>Комплектация<select id="car-trim"><option value="29.8">Ultra, полный привод, 29,8 кВт·ч</option><option value="18.4">Max, передний привод, 18,4 кВт·ч</option></select></label>
+        <label>Быстрый разъём (DC)<input type="text" id="car-dc" value="CCS2, до 78 кВт" readonly></label>
+        <label>Медленный разъём (AC)<input type="text" id="car-ac" value="Type 2, до 6,6 кВт" readonly></label>
+        <label>&nbsp;<button type="button" class="primary" id="car-map">Показать подходящие на карте</button></label>
+      </div>
+      <p class="note">Разъёмы приняты по вашим словам о европейской версии: в опубликованных характеристиках для Казахстана тип порта не назван. Мощность 78 кВт и 6,6 кВт заявлена для батареи 29,8 кВт·ч; для версии Max данных о быстрой зарядке нет. Сверьте с лючком зарядки и паспортом машины.</p>
+    </div>
+    <div class="kpis" id="car-kpis"></div>
+    <div class="answers" id="car-ans"></div>
+    <div class="grid2">
+      <div class="panel"><h2>Лучшие точки: полная скорость и низкая цена</h2><div class="tablewrap"><table id="t-car"><thead></thead><tbody></tbody></table></div><p class="note">Станции от 78 кВт с разъёмом CCS2: машина заряжается на своём максимуме, поэтому среди них выгоднее самая дешёвая.</p></div>
+      <div class="panel"><h2>В каких сетях вам проще</h2><div class="tablewrap"><table id="t-carop"><thead></thead><tbody></tbody></table></div><p class="note">С CCS2 — число локаций сети с этим разъёмом, доля — их часть среди быстрых локаций сети, цена — медиана.</p></div>
+    </div>
   </section>
 </main>
 
@@ -279,12 +296,13 @@ function overview() {
   ].map(r => `<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
 }
 
+const carFit = s => s.op !== 'Tesla' && ('CCS2' in s.cons || 'Type 2' in s.cons);
 // ---- общие фильтры для карты и таблицы
 const F = { op: '', con: '', kw: 0, q: '', priced: false, color: 'op' };
 function filterBar(el, withColor) {
   el.innerHTML = `
     <label>Оператор<select data-f="op"><option value="">Все (${ST.length})</option>${OPS.map(o => `<option value="${esc(o)}">${esc(o)} (${byOp[o].length})</option>`).join('')}</select></label>
-    <label>Разъём<select data-f="con"><option value="">Любой</option>${['GB/T DC', 'CCS2', 'GB/T AC', 'Type 2', 'Type 1', 'CHAdeMO'].map(c => `<option>${c}</option>`).join('')}</select></label>
+    <label>Разъём<select data-f="con"><option value="">Любой</option><option value="@car">Моя машина: CCS2 или Type 2</option>${['GB/T DC', 'CCS2', 'GB/T AC', 'Type 2', 'Type 1', 'CHAdeMO'].map(c => `<option>${c}</option>`).join('')}</select></label>
     <label>Мощность<select data-f="kw"><option value="0">Любая</option><option value="50">от 50 кВт</option><option value="120">от 120 кВт</option><option value="240">от 240 кВт</option></select></label>
     <label>Поиск<input type="search" data-f="q" placeholder="адрес или название"></label>
     ${withColor ? `<label>Цвет точек<select data-f="color"><option value="op">по оператору</option><option value="price">по цене</option><option value="kw">по мощности</option></select></label><label id="base-l" hidden>Подложка<select id="base-s"><option value="vec">схема</option></select></label>` : `<button type="button" id="csv" class="primary">Скопировать CSV</button>`}
@@ -294,7 +312,7 @@ function filterBar(el, withColor) {
 function sync(src) { document.querySelectorAll(`[data-f="${src.dataset.f}"]`).forEach(x => { if (x !== src) x.value = src.value; }); }
 function filtered() {
   const q = F.q.trim().toLowerCase();
-  return ST.filter(s => (!F.op || s.op === F.op) && (!F.con || F.con in s.cons) && s.kw >= F.kw && (!q || (s.name + ' ' + s.addr + ' ' + s.op).toLowerCase().includes(q)));
+  return ST.filter(s => (!F.op || s.op === F.op) && (!F.con || (F.con === '@car' ? carFit(s) : F.con in s.cons)) && s.kw >= F.kw && (!q || (s.name + ' ' + s.addr + ' ' + s.op).toLowerCase().includes(q)));
 }
 
 // ---- карта
@@ -424,8 +442,30 @@ function drawCalc() {
   $('#c-sum').innerHTML = pr.length ? `<h2>Итог для разъёма ${esc(con)}</h2><p style="margin:0">Нужно залить <b>${fmt(e)} кВт·ч</b>. По городу это от <b>${Math.round(e * lo).toLocaleString('ru-RU')} ₸</b> до <b>${Math.round(e * hi).toLocaleString('ru-RU')} ₸</b>, типично около <b>${Math.round(e * md).toLocaleString('ru-RU')} ₸</b>. Сто километров пути при расходе ${fmt(use)} кВт·ч обходятся в <b>${Math.round(use * lo)}–${Math.round(use * hi)} ₸</b>. Подходящих локаций: ${ok.length}.</p>` : '<p style="margin:0">Для этого разъёма нет локаций с известной ценой.</p>';
 }
 
+// ---- моя машина
+function drawCar() {
+  const bat = +$('#car-trim').value, ultra = bat > 20, car = 78;
+  const ccs = ST.filter(s => s.op !== 'Tesla' && 'CCS2' in s.cons), t2 = ST.filter(s => 'Type 2' in s.cons), fit = ST.filter(carFit);
+  const full = ccs.filter(s => s.kw >= car), pr = ccs.map(s => s.price).filter(Boolean), lo = Math.min(...pr), hi = Math.max(...pr), md = median(pr);
+  const dcAll = ST.filter(s => s.dc && s.op !== 'Tesla');
+  const e5080 = bat * .5, eFull = bat * .9, money = (e, p) => Math.round(e * p).toLocaleString('ru-RU');
+  const per100 = 29.8 / 130 * 100;
+  $('#car-kpis').innerHTML = [[fit.length, 'локаций подходят машине'], [ccs.length, 'с быстрым CCS2'], [full.length, 'дают полные 78 кВт'], [t2.length, 'с медленным Type 2'], [ST.length - fit.length, 'не подходят без переходника'], [fmt(md) + ' ₸', 'медиана за кВт·ч на CCS2']]
+    .map(k => `<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+  const best = full.filter(s => s.price).sort((a, b) => a.price - b.price || b.kw - a.kw);
+  const ops = OPS.map(o => { const L = ccs.filter(s => s.op === o), d = dcAll.filter(s => s.op === o); return { o, n: L.length, share: d.length ? Math.round(L.length / d.length * 100) : 0, full: L.filter(s => s.kw >= car).length, med: median(L.map(s => s.price).filter(Boolean)) }; }).filter(x => x.n).sort((a, b) => b.n - a.n);
+  $('#car-ans').innerHTML = `
+    <div class="panel"><h3>Где легче</h3><p><span class="big">${ccs.length} из ${dcAll.length}</span> быстрых локаций города имеют CCS2. Больше всего их у ${esc(ops[0].o)} (${ops[0].n}) и ${esc(ops[1].o)} (${ops[1].n}).</p><p>На станциях только с GB/T понадобится переходник GB/T → CCS2; у гибрида он работает не всегда, лучше на него не рассчитывать.</p></div>
+    <div class="panel"><h3>Где быстрее</h3><p><span class="big">${ultra ? 'около 15 минут' : 'нет данных'}</span>${ultra ? ' с 30 до 80% по заявлению производителя.' : ' о быстрой зарядке версии Max.'}</p><p>Машина принимает не больше 78 кВт, поэтому станция на 120 или 480 кВт не зарядит её быстрее, чем на 80. Таких точек с CCS2 в городе ${full.length}. От Type 2 полная зарядка займёт около ${fmt(bat / 6.6)} ч.</p></div>
+    <div class="panel"><h3>Сколько стоит</h3><p><span class="big">${money(e5080, lo)}–${money(e5080, hi)} ₸</span> за зарядку 30→80% (${fmt(e5080)} кВт·ч).</p><p>Почти полная батарея, 10→100% (${fmt(eFull)} кВт·ч): от ${money(eFull, lo)} до ${money(eFull, hi)} ₸, типично ${money(eFull, md)} ₸.${ultra ? ` Сто километров на электричестве при заявленных 130 км запаса — примерно ${Math.round(per100 * lo)}–${Math.round(per100 * hi)} ₸.` : ''}</p></div>`;
+  $('#t-car thead').innerHTML = '<tr><th>Локация</th><th class="n">кВт</th><th class="n">₸/кВт·ч</th><th class="n">30→80%, ₸</th><th class="n">10→100%, ₸</th></tr>';
+  $('#t-car tbody').innerHTML = best.slice(0, 10).map(s => `<tr><td><b>${esc(s.name)}</b><small>${esc(s.op)} · ${esc(s.addr)}</small></td><td class="n">${fmt(s.kw)}</td><td class="n">${fmt(s.price)}</td><td class="n">${money(e5080, s.price)}</td><td class="n">${money(eFull, s.price)}</td></tr>`).join('');
+  $('#t-carop thead').innerHTML = '<tr><th>Сеть</th><th class="n">С CCS2</th><th class="n">Доля</th><th class="n">От 78 кВт</th><th class="n">₸/кВт·ч</th></tr>';
+  $('#t-carop tbody').innerHTML = ops.map(x => `<tr><td><span class="op"><i class="sw" style="background:${OPCOL[x.o]}"></i>${esc(x.o)}</span></td><td class="n">${x.n}</td><td class="n">${x.share}%</td><td class="n">${x.full}</td><td class="n">${fmt(x.med)}</td></tr>`).join('');
+}
+
 // ---- маршрутизация по вкладкам
-const VIEWS = ['overview', 'map-view', 'stations', 'players', 'calc'];
+const VIEWS = ['overview', 'map-view', 'stations', 'players', 'calc', 'my-car'];
 function route() {
   const h = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
   VIEWS.forEach(v => { $('#v-' + v).hidden = v !== h; });
@@ -437,7 +477,9 @@ function refresh() { drawMap(); drawTable(); }
 overview();
 filterBar($('#filters-map'), true); filterBar($('#filters-st'), false);
 $('#c-con').innerHTML = ['GB/T DC', 'CCS2', 'GB/T AC', 'Type 2', 'CHAdeMO'].map(c => `<option>${c}</option>`).join('');
-drawTable(); drawOps(); drawCalc();
+drawTable(); drawOps(); drawCalc(); drawCar();
+$('#car-trim').addEventListener('change', drawCar);
+$('#car-map').addEventListener('click', () => { F.con = '@car'; document.querySelectorAll('[data-f="con"]').forEach(x => x.value = '@car'); refresh(); location.hash = 'map-view'; });
 $('#v-calc').addEventListener('input', drawCalc);
 $('#t-st').addEventListener('click', e => { const b = e.target.closest('[data-sort]'); if (!b) return; const k = b.dataset.sort; sortD = sortK === k ? -sortD : (k === 'kw' || k === 'ports' ? -1 : 1); sortK = k; drawTable(); });
 $('#t-st').addEventListener('change', e => { const f = e.target.dataset.crm; if (!f) return; const k = e.target.closest('tr').dataset.k; (crm[k] ||= {})[f] = e.target.value; store.set('evastana.st', crm); });
