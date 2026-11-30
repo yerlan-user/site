@@ -198,7 +198,7 @@
     <li><a href="https://tol.kz/map" target="_blank" rel="noopener">tol.kz</a> — локации, разъёмы и тарифы TOL.Charge, живые данные оператора на 30.11.2026.</li>
     <li><a href="https://edrive.kz/maps/" target="_blank" rel="noopener">edrive.kz</a> — список станций eDrive на 30.11.2026; цены eDrive взяты из каталога evPoint (март 2026). Официальный базовый тариф сети: AC 60 ₸, DC 60–80 ₸ за кВт·ч.</li>
     <li><a href="https://evpoint.kz/stations/astana/" target="_blank" rel="noopener">evPoint.kz</a> — остальные сети: адреса, мощность, разъёмы и цены по состоянию каталога на 06.03.2026. Цена там указана как «тг», считаем её ценой за кВт·ч.</li>
-    <li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> — подложка карты и точка Tesla Supercharger (требует проверки на месте).</li>
+    <li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> — подложка карты и точка Tesla Supercharger (требует проверки на месте). Спутниковые снимки в режиме «Гибрид» — Esri World Imagery.</li>
   </ul>
   Тарифы операторы меняют без объявления, а новые станции появляются каждый месяц. Перед публикацией цифру стоит сверить в приложении сети.
 </div></footer>
@@ -287,7 +287,7 @@ function filterBar(el, withColor) {
     <label>Разъём<select data-f="con"><option value="">Любой</option>${['GB/T DC', 'CCS2', 'GB/T AC', 'Type 2', 'Type 1', 'CHAdeMO'].map(c => `<option>${c}</option>`).join('')}</select></label>
     <label>Мощность<select data-f="kw"><option value="0">Любая</option><option value="50">от 50 кВт</option><option value="120">от 120 кВт</option><option value="240">от 240 кВт</option></select></label>
     <label>Поиск<input type="search" data-f="q" placeholder="адрес или название"></label>
-    ${withColor ? `<label>Цвет точек<select data-f="color"><option value="op">по оператору</option><option value="price">по цене</option><option value="kw">по мощности</option></select></label><label id="base-l" hidden>Подложка<select id="base-s"><option value="osm">OpenStreetMap</option><option value="vec">схема</option></select></label>` : `<button type="button" id="csv" class="primary">Скопировать CSV</button>`}
+    ${withColor ? `<label>Цвет точек<select data-f="color"><option value="op">по оператору</option><option value="price">по цене</option><option value="kw">по мощности</option></select></label><label id="base-l" hidden>Подложка<select id="base-s"><option value="vec">схема</option></select></label>` : `<button type="button" id="csv" class="primary">Скопировать CSV</button>`}
     <span class="count" data-count></span>`;
   el.addEventListener('input', e => { const k = e.target.dataset.f; if (!k) return; F[k] = k === 'kw' ? +e.target.value : e.target.value; sync(e.target); refresh(); });
 }
@@ -298,7 +298,8 @@ function filtered() {
 }
 
 // ---- карта
-let map, layer, baseVec, baseOsm, mapReady = false;
+let map, layer, baseVec, mapReady = false, baseKind = 'vec';
+const TILES = {};
 const PB = [[65, 'до 65 ₸'], [75, '66–75 ₸'], [85, '76–85 ₸'], [95, '86–95 ₸'], [1e9, 'от 96 ₸']];
 const KB = [[22.5, 'до 22 кВт'], [59.9, '23–59 кВт'], [119.9, '60–119 кВт'], [239.9, '120–239 кВт'], [1e9, 'от 240 кВт']];
 const bin = (B, v) => B.findIndex(b => v <= b[0]);
@@ -325,7 +326,18 @@ function drawBase() {
   ]);
 }
 function setBase(kind) {
-  if (kind === 'osm' && baseOsm) { baseVec.remove(); baseOsm.addTo(map); } else { if (baseOsm) baseOsm.remove(); baseVec.addTo(map); }
+  baseKind = kind; $('#base-s').value = kind;
+  Object.values(TILES).forEach(g => g.remove()); baseVec.remove();
+  (TILES[kind] || baseVec).addTo(map); drawMap();
+}
+function addBase(kind, title, probeUrl, make, prefer) {
+  const im = new Image();
+  im.onload = () => {
+    TILES[kind] = make();
+    const o = document.createElement('option'); o.value = kind; o.textContent = title; $('#base-s').prepend(o); $('#base-l').hidden = false;
+    if (prefer || baseKind === 'vec') setBase(kind); else $('#base-s').value = baseKind;
+  };
+  im.src = probeUrl;
 }
 function initMap() {
   if (mapReady || !window.L) return;
@@ -334,20 +346,23 @@ function initMap() {
   map.attributionControl.setPrefix(false).addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>');
   drawBase(); baseVec.addTo(map);
   layer = L.layerGroup().addTo(map);
-  const probe = new Image();
-  probe.onload = () => { baseOsm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }); $('#base-l').hidden = false; setBase('osm'); };
-  probe.src = 'https://tile.openstreetmap.org/12/2861/1362.png';
+  const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/', xyz = '/MapServer/tile/{z}/{y}/{x}';
+  addBase('osm', 'OpenStreetMap', 'https://tile.openstreetmap.org/12/2861/1362.png', () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }));
+  addBase('hyb', 'Гибрид (спутник)', ESRI + 'World_Imagery/MapServer/tile/12/1362/2861', () => L.layerGroup([
+    L.tileLayer(ESRI + 'World_Imagery' + xyz, { maxZoom: 19, attribution: 'Снимки © Esri, Maxar, Earthstar Geographics' }),
+    L.tileLayer(ESRI + 'Reference/World_Transportation' + xyz, { maxZoom: 19 }),
+    L.tileLayer(ESRI + 'Reference/World_Boundaries_and_Places' + xyz, { maxZoom: 19 })]), true);
   $('#base-s').addEventListener('change', e => setBase(e.target.value));
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { const on = map.hasLayer(baseVec); drawBase(); if (on) baseVec.addTo(map); drawMap(); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { drawBase(); setBase(baseKind); });
   drawMap();
 }
 function drawMap() {
   if (!mapReady) return;
   layer.clearLayers();
-  const ring = css('var(--card)'), mute = css('var(--muted)');
+  const ring = baseKind === 'hyb' ? '#ffffff' : css('var(--card)'), mute = baseKind === 'hyb' ? '#ffffff' : css('var(--muted)');
   filtered().sort((a, b) => a.kw - b.kw).forEach(s => {
     const c = colorOf(s), r = s.kw >= 240 ? 10 : s.kw >= 120 ? 8.5 : s.kw >= 50 ? 7 : 5.5;
-    L.circleMarker([s.lat, s.lon], { radius: r, color: c ? ring : mute, weight: c ? 2 : 1.5, fillColor: c || ring, fillOpacity: 1 }).bindPopup(popup(s), { maxWidth: 280 }).addTo(layer);
+    L.circleMarker([s.lat, s.lon], { radius: r, color: c ? ring : mute, weight: c ? 2 : 1.5, fillColor: c || (baseKind === 'hyb' ? '#5d6b70' : ring), fillOpacity: 1 }).bindPopup(popup(s), { maxWidth: 280 }).addTo(layer);
   });
   const sw = (c, t, hollow) => `<span><i class="sw" style="${hollow ? 'border:1.5px solid var(--muted)' : 'background:' + c}"></i>${esc(t)}</span>`;
   $('#legend').innerHTML = (F.color === 'op' ? OPS.slice(0, 6).map(o => sw(OPCOL[o], o)).join('') + sw('var(--s0)', 'другие сети')
