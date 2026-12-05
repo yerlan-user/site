@@ -176,13 +176,12 @@
     return out;
   }
 
-  window.Art = { item: item, mammoth: mammoth, cover: cover, PAL: PAL };
-
-  document.addEventListener('DOMContentLoaded', function () {
+  function fill() {
     [].forEach.call(document.querySelectorAll('[data-mammoth]'), function (el) { el.innerHTML = mammoth(+el.getAttribute('data-mammoth') || 48); });
     [].forEach.call(document.querySelectorAll('[data-item]'), function (el) {
       var a = el.getAttribute('data-item').split(',');
       el.innerHTML = item(a[0], a[1], a[2], { plain: a[3] === 'plain' });
     });
-  });
+  }
+  window.Art = { item: item, mammoth: mammoth, cover: cover, PAL: PAL, fill: fill };
 })();

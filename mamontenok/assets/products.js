@@ -94,3 +94,20 @@ window.PRODUCTS = [
   { id: 32, cat: 'dressy', name: 'Боди-рубашка с бабочкой', price: 0, sizes: [62, 68, 74, 80], art: ['body', 'milk', 'star'], tag: 'Праздник',
     fabric: 'Хлопок, интерлок', desc: 'Выглядит как рубашка, застёгивается как боди. Нарядно и не выбивается из штанишек.' }
 ];
+
+/* Советы внутри каталога: плитка появляется среди товаров своей категории и ведёт на статью. */
+window.TIPS = [
+  { cat: 'body',    color: 'peach', art: ['slip', 'peach', 'heart'],   title: 'Сколько боди и слипов нужно на первый месяц?', text: 'По 4–5 штук — этого хватает при стирке раз в день-два.', slug: 'chto-kupit-novorozhdennomu' },
+  { cat: 'pants',   color: 'sage',  art: ['jumper', 'sage', 'star'],   title: 'Интерлок, кулирка или футер?', text: 'Чем отличаются ткани и что брать на лето, а что на зиму.', slug: 'tkani-dlya-novorozhdennyh' },
+  { cat: 'head',    color: 'sky',   art: ['hat', 'sky', 'star'],       title: 'Шапочку выбирают по обхвату головы', text: 'Как снять мерки за минуту и не ошибиться с размером.', slug: 'kak-vybrat-razmer' },
+  { cat: 'swaddle', color: 'sun',   art: ['swaddle', 'sun', 'moon'],   title: 'Чтобы пелёнки оставались мягкими', text: 'Температура, средство и сушка — простые правила стирки.', slug: 'kak-stirat-detskie-veshchi' },
+  { cat: 'out',     color: 'rose',  art: ['envelope', 'rose', 'none'], title: 'Выписка зимой в Астане: одеваем по слоям', text: 'Что надеть под конверт в −25 и что взять с собой.', slug: 'vypiska-iz-roddoma-astana' },
+  { cat: 'dressy',  color: 'lilac', art: ['dress', 'lilac', 'heart'],  title: 'Первая зимняя прогулка', text: 'Три слоя одежды и как понять, что малышу не холодно.', slug: 'progulka-zimoy' }
+];
+
+/* Готовые комплекты: ids — номера товаров из PRODUCTS. */
+window.SETS = [
+  { name: 'На выписку зимой', color: 'rose', text: 'Всё, что надевают под конверт в мороз, и сам конверт.', ids: [28, 25, 5, 15, 24] },
+  { name: 'Первый месяц дома', color: 'sage', text: 'Базовый гардероб с рождения: мягко, удобно, ничего лишнего.', ids: [2, 3, 7, 10, 13, 17, 21] },
+  { name: 'Подарок на рождение', color: 'sun', text: 'Красивый и полезный набор, который точно пригодится.', ids: [12, 16, 22, 19] }
+];

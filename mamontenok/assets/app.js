@@ -2,6 +2,7 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var SHOP = window.SHOP, PRODUCTS = window.PRODUCTS, CATS = window.CATEGORIES, ARTICLES = window.ARTICLES || [];
+  var TIPS = window.TIPS || [], SETS = window.SETS || [];
   var ROOT = window.ROOT || '';
   var KEY = 'mamontenok-list';
   var state = { cat: 'all', q: '', size: '' };
@@ -51,17 +52,47 @@
   }
   function renderGrid() {
     var items = filtered();
-    $('grid').innerHTML = items.map(function (p) {
-      var on = p.id in list;
+    var plain = !state.q.trim() && !state.size, seen = {};
+    $('grid').innerHTML = items.map(function (p, i) {
+      var on = p.id in list, tip = '';
+      // Плитка-совет ставится после третьего товара категории
+      seen[p.cat] = (seen[p.cat] || 0) + 1;
+      if (plain && seen[p.cat] === 3) tip = tipTile(p.cat);
       return '<article class="card">' +
         '<button class="card-open" type="button" data-open="' + p.id + '" aria-label="' + esc(p.name) + ' — подробнее">' +
         '<div class="pic">' + pic(p) + '</div>' +
         '<div class="card-body"><h3>' + esc(p.name) + '</h3><div class="sz">' + esc(sizes(p)) + '</div>' + price(p) + '</div></button>' +
         (p.tag ? '<span class="tag">' + esc(p.tag) + '</span>' : '') +
         '<button class="like" type="button" data-like="' + p.id + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Убрать из списка' : 'Добавить в список') + '">' + HEART + '</button>' +
-        '</article>';
+        '</article>' + tip;
     }).join('');
     $('empty').hidden = items.length > 0;
+  }
+  function tipTile(cat) {
+    var t = TIPS.filter(function (x) { return x.cat === cat; })[0];
+    if (!t) return '';
+    var c = Art.PAL[t.color] || Art.PAL.peach;
+    return '<a class="tip" href="' + ROOT + 'stati/' + t.slug + '.html" style="background:' + c[2] + ';--tip:' + c[1] + '">' +
+      '<span class="tip-art">' + Art.item(t.art[0], t.art[1], t.art[2], { plain: true }) + '</span>' +
+      '<span class="tip-text"><small>Совет</small><b>' + esc(t.title) + '</b><span>' + esc(t.text) + '</span><em>Читать статью →</em></span></a>';
+  }
+  function renderSets() {
+    $('setsGrid').innerHTML = SETS.map(function (s, i) {
+      var items = s.ids.map(byId).filter(Boolean), c = Art.PAL[s.color] || Art.PAL.peach;
+      var all = items.every(function (p) { return p.id in list; });
+      return '<article class="set"><div class="set-pics" style="background:' + c[2] + '">' + items.slice(0, 3).map(function (p) {
+        return '<span>' + (p.photo ? '<img src="' + ROOT + esc(p.photo) + '" alt="">' : Art.item(p.art[0], p.art[1], p.art[2], { plain: true })) + '</span>';
+      }).join('') + '</div><div class="set-body"><h3>' + esc(s.name) + '</h3><p>' + esc(s.text) + '</p><ul>' + items.map(function (p) {
+        return '<li><button type="button" data-open="' + p.id + '">' + esc(p.name) + '</button></li>';
+      }).join('') + '</ul><button class="btn ' + (all ? 'ghost' : 'primary') + ' block" type="button" data-set="' + i + '">' +
+        (all ? '✓ Комплект в списке' : 'Добавить комплект в список · ' + items.length) + '</button></div></article>';
+    }).join('');
+  }
+  function related(p) {
+    var ids = [];
+    SETS.forEach(function (s) { if (s.ids.indexOf(p.id) >= 0) ids = ids.concat(s.ids); });
+    PRODUCTS.forEach(function (x) { if (x.cat === p.cat) ids.push(x.id); });
+    return ids.filter(function (id, i) { return id !== p.id && ids.indexOf(id) === i; }).slice(0, 3).map(byId);
   }
   function renderCats() {
     $('cats').innerHTML = CATS.map(function (c) {
@@ -87,7 +118,7 @@
   function toggle(id, size) {
     if (id in list && size === undefined) delete list[id]; else list[id] = size || list[id] || '';
     save(); count();
-    if ($('grid')) renderGrid();
+    if ($('grid')) { renderGrid(); renderSets(); }
   }
   function message() {
     var lines = Object.keys(list).map(function (id, i) {
@@ -128,6 +159,7 @@
   function openDrawer() { renderDrawer(); show($('drawer')); }
   function openProduct(id) {
     var p = byId(id), chosen = list[id] || '';
+    var tip = TIPS.filter(function (x) { return x.cat === p.cat; })[0];
     function draw() {
       var on = id in list;
       $('modalCard').innerHTML = '<div class="pic">' + pic(p) + '</div><div class="modal-info">' +
@@ -138,14 +170,19 @@
         }).join('') + '</div>' +
         '<div class="cta"><button class="btn primary" type="button" data-add>' + (on ? '✓ В списке' : 'В мой список') + '</button>' +
         '<a class="btn ghost" target="_blank" rel="noopener" href="' + wa('Здравствуйте! Интересует «' + p.name + '»' + (chosen ? ', размер ' + chosen : '') + '. Подскажите наличие и цену.') + '">Спросить</a></div>' +
+        '<div class="with"><small>С этим берут</small><div>' + related(p).map(function (r) {
+          return '<button type="button" data-open="' + r.id + '" title="' + esc(r.name) + '"><span class="pic">' + pic(r) + '</span><i>' + esc(r.name) + '</i></button>';
+        }).join('') + '</div></div>' +
+        (tip ? '<a class="read" href="' + ROOT + 'stati/' + tip.slug + '.html">📖 ' + esc(tip.title) + '</a>' : '') +
         '</div><button class="x" type="button" data-close aria-label="Закрыть">×</button>';
     }
     draw(); show($('modal'));
     $('modalCard').onclick = function (e) {
+      if (e.target.closest('[data-open]')) return;
       var s = e.target.closest('[data-size]');
       if (s) { chosen = s.getAttribute('data-size'); if (id in list) { list[id] = chosen; save(); } draw(); return; }
       if (e.target.closest('[data-add]')) {
-        if (id in list) { delete list[id]; save(); count(); if ($('grid')) renderGrid(); } else toggle(id, chosen);
+        if (id in list) { delete list[id]; save(); count(); if ($('grid')) { renderGrid(); renderSets(); } } else toggle(id, chosen);
         draw();
       }
     };
@@ -155,10 +192,25 @@
   document.addEventListener('click', function (e) {
     var t = e.target, el;
     if ((el = t.closest('[data-like]'))) { toggle(+el.getAttribute('data-like')); return; }
+    if ((el = t.closest('[data-set]'))) {
+      var set = SETS[+el.getAttribute('data-set')];
+      var has = set.ids.every(function (id) { return id in list; });
+      set.ids.forEach(function (id) { if (has) delete list[id]; else if (!(id in list)) list[id] = ''; });
+      save(); count(); renderGrid(); renderSets();
+      if (!has) openDrawer();
+      return;
+    }
+    if (t.closest('#copyCoords')) {
+      var btn = $('copyCoords');
+      if (navigator.clipboard) navigator.clipboard.writeText($('coords').textContent).then(function () {
+        btn.textContent = 'Скопировано ✓'; setTimeout(function () { btn.textContent = 'Скопировать'; }, 1800);
+      });
+      return;
+    }
     if ((el = t.closest('[data-open]'))) { openProduct(+el.getAttribute('data-open')); return; }
     if ((el = t.closest('.chip'))) { setCat(el.getAttribute('data-cat')); return; }
     if ((el = t.closest('.cat'))) { setCat(el.getAttribute('data-cat'), true); return; }
-    if ((el = t.closest('[data-remove]'))) { delete list[el.getAttribute('data-remove')]; save(); count(); renderDrawer(); if ($('grid')) renderGrid(); return; }
+    if ((el = t.closest('[data-remove]'))) { delete list[el.getAttribute('data-remove')]; save(); count(); renderDrawer(); if ($('grid')) { renderGrid(); renderSets(); } return; }
     if (t.closest('[data-close]') || t === $('scrim') || t === $('modal')) { closeAll(); return; }
     if (t.closest('#listBtn')) { openDrawer(); return; }
     if (t.closest('#burger')) { var o = $('nav').classList.toggle('open'); $('burger').setAttribute('aria-expanded', o); return; }
@@ -166,13 +218,30 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
 
-  document.addEventListener('DOMContentLoaded', function () {
+  function fromHash() {
+    var m = /^#cat-(\w+)$/.exec(location.hash);
+    if (m && $('grid')) setCat(m[1], true);
+  }
+  function openNow() {
+    var el = $('openNow'); if (!el) return;
+    var h = (new Date().getUTCHours() + 5) % 24;      // Астана, UTC+5
+    var on = h >= 10 && h < 20;
+    el.className = 'open ' + (on ? 'yes' : 'no');
+    el.textContent = on ? 'Сейчас открыто · до 20:00' : 'Сейчас закрыто · откроемся в 10:00';
+    el.hidden = false;
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  function init() {
     count();
     if ($('grid')) {
-      renderCats(); renderChips(); renderGrid(); renderPosts();
+      renderCats(); renderChips(); renderGrid(); renderPosts(); renderSets();
       $('q').addEventListener('input', function () { state.q = this.value; renderGrid(); });
       $('size').addEventListener('change', function () { state.size = this.value; renderGrid(); });
     }
-    covers();
-  });
+    covers(); openNow(); fromHash();
+    if (Art.fill) Art.fill();
+  }
+  window.MamInit = init;
+  document.addEventListener('DOMContentLoaded', init);
 })();

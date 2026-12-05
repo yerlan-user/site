@@ -268,24 +268,32 @@ def page(title, desc, body, root="", canonical="", extra_head=""):
 </main>
 <footer class="foot">
   <div class="wrap foot-in">
-    <div>
-      <a class="logo" href="{r or './'}"><span class="logo-mark" data-mammoth="40"></span><span class="logo-text"><b>Мамонтёнок</b><small>магазин детской одежды</small></span></a>
-      <p>Одежда для новорождённых и детей постарше. Работаем в Астане с 2008 года.</p>
+    <div class="foot-brand">
+      <a class="logo" href="{r or './'}"><span class="logo-mark" data-mammoth="44"></span><span class="logo-text"><b>Мамонтёнок</b><small>магазин детской одежды</small></span></a>
+      <p>Нежные вещи для новорождённых и одежда для детей постарше. Одеваем малышей Астаны с 2008 года.</p>
+      <div class="social">
+        <a href="{WA}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.9 14.200c-.2.6-1.200 1.100-1.700 1.200-.4.100-1 .1-1.600-.1-2.800-1-4.600-3.300-5.300-4.500-.6-1-.9-2.300.2-3.300.2-.2.5-.3.700-.3h.5c.2 0 .4 0 .6.4l.8 1.900c.1.2.1.3 0 .5l-.6.8c-.1.2-.2.3 0 .6.600 1 1.500 1.900 2.700 2.400.2.1.4.1.5-.1l.8-1c.2-.2.4-.2.6-.1l1.700.8c.300.1.3.4.1.800z"/></svg></a>
+        <a href="https://www.instagram.com/mamontenok_astana" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.500" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.300" cy="6.700" r="1.300" fill="currentColor"/></svg></a>
+        <a href="tel:+77012339556" aria-label="Позвонить"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6.600 2.500l3 .5c.5.1.8.4.9.900l.6 3.200c.1.4-.1.800-.4 1.100L9 9.800a13 13 0 0 0 5.200 5.200l1.600-1.700c.3-.3.7-.5 1.100-.4l3.200.6c.5.1.8.4.9.900l.5 3c.1.600-.2 1.200-.800 1.400-1.500.6-3.100.7-4.700.4C9.700 18 6 14.300 4.800 8c-.3-1.600-.2-3.200.4-4.700.200-.6.800-.9 1.400-.8z"/></svg></a>
+      </div>
     </div>
     <div>
-      <h3>Разделы</h3>
-      <a href="{r}#catalog">Каталог</a><a href="{r}#sizes">Таблица размеров</a><a href="{r}#articles">Статьи</a><a href="{r}#about">О магазине</a>
+      <h3>Каталог</h3>
+      <a href="{r}#cat-body">Боди и слипы</a><a href="{r}#cat-pants">Ползунки и кофточки</a><a href="{r}#cat-head">Шапочки и пинетки</a><a href="{r}#cat-swaddle">Пелёнки и пледы</a><a href="{r}#cat-out">На выписку</a><a href="{r}#cat-dressy">Нарядное</a>
     </div>
     <div>
-      <h3>Контакты</h3>
-      <a href="tel:+77012339556">+7 701 233 95 56</a>
-      <a href="{WA}" target="_blank" rel="noopener">WhatsApp</a>
-      <a href="https://www.instagram.com/mamontenok_astana" target="_blank" rel="noopener">Instagram</a>
+      <h3>Покупателям</h3>
+      <a href="{r}#sets">Готовые комплекты</a><a href="{r}#sizes">Таблица размеров</a><a href="{r}#articles">Статьи и советы</a><a href="{r}#about">О магазине</a><a href="{r}#contacts">Как добраться</a>
+    </div>
+    <div>
+      <h3>Магазин</h3>
       <span>Астана, ул. Габита Мусрепова, 2</span>
-      <span>10:00–20:00, без выходных</span>
+      <span>Ежедневно 10:00–20:00</span>
+      <a href="tel:+77012339556"><b>+7 701 233 95 56</b></a>
+      <a href="https://2gis.kz/astana/firm/70000001018103679" target="_blank" rel="noopener">Открыть в 2ГИС →</a>
     </div>
   </div>
-  <div class="wrap foot-copy">© Мамонтёнок, 2008–2026</div>
+  <div class="wrap foot-copy"><span>© Мамонтёнок, 2008–2026</span><span>51.150876° с. ш., 71.499773° в. д.</span></div>
 </footer>
 
 <a class="wa-float" href="{WA}" target="_blank" rel="noopener" aria-label="Написать в WhatsApp">
@@ -353,7 +361,18 @@ INDEX_BODY = f"""
     </div>
     <div class="chips" id="chips" role="tablist" aria-label="Категория"></div>
     <div class="grid" id="grid" aria-live="polite"></div>
+    <p class="photo-note">Изображения показывают тип вещи. Точные модели, расцветки и наличие подскажем в WhatsApp или в магазине.</p>
     <p class="empty" id="empty" hidden>Ничего не нашлось. Попробуйте другой запрос или <a href="{WA}" target="_blank" rel="noopener">спросите нас в WhatsApp</a> — в магазине ассортимент шире, чем на сайте.</p>
+  </div>
+</section>
+
+<section class="section" id="sets">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow">Готовые комплекты</p><h2>Собрали за вас — осталось выбрать размер</h2></div>
+      <p class="sec-note">Одной кнопкой добавьте весь комплект в список и отправьте нам — подберём по росту и сезону.</p>
+    </div>
+    <div class="sets" id="setsGrid"></div>
   </div>
 </section>
 
@@ -395,25 +414,42 @@ INDEX_BODY = f"""
   </div>
 </section>
 
+<section class="section benefits-sec" aria-label="Почему у нас удобно">
+  <div class="wrap"><ul class="benefits">
+    <li><i>🌿</i><div><b>Натуральные ткани</b><span>хлопок в слое, который касается кожи</span></div></li>
+    <li><i>📏</i><div><b>Размеры с рождения</b><span>от 50-го до 80-го и старше</span></div></li>
+    <li><i>💬</i><div><b>Подберём в WhatsApp</b><span>напишите рост, вес и сезон</span></div></li>
+    <li><i>🕙</i><div><b>Без выходных</b><span>каждый день с 10:00 до 20:00</span></div></li>
+  </ul></div>
+</section>
+
 <section class="section" id="contacts">
   <div class="wrap">
-    <div class="contact">
-      <div class="contact-text">
-        <p class="eyebrow">Контакты</p>
-        <h2>Приезжайте — подскажем и покажем</h2>
+    <div class="sec-head"><div><p class="eyebrow">Контакты</p><h2>Приезжайте — подскажем и покажем</h2></div>
+      <p class="open" id="openNow" hidden></p></div>
+    <div class="where">
+      <div class="map">
+        <iframe title="Магазин «Мамонтёнок» на карте Астаны" loading="lazy" referrerpolicy="no-referrer"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=71.4928%2C51.1474%2C71.5068%2C51.1544&amp;layer=mapnik&amp;marker=51.150876%2C71.499773"></iframe>
+        <div class="map-pin"><span data-mammoth="34"></span><div><b>Мамонтёнок</b><small>ул. Мусрепова, 2</small></div></div>
+      </div>
+      <div class="where-card">
         <dl>
           <div><dt>Адрес</dt><dd>Астана, ул. Габита Мусрепова, 2<br><small>9-й микрорайон, район Алматы</small></dd></div>
-          <div><dt>Режим работы</dt><dd>10:00–20:00, без выходных</dd></div>
-          <div><dt>Телефон</dt><dd><a href="tel:+77012339556">+7 701 233 95 56</a></dd></div>
+          <div><dt>Режим работы</dt><dd>10:00–20:00<br><small>ежедневно, без выходных</small></dd></div>
+          <div><dt>Телефон и WhatsApp</dt><dd><a href="tel:+77012339556">+7 701 233 95 56</a></dd></div>
+          <div><dt>Координаты</dt><dd class="coords"><span id="coords">51.150876, 71.499773</span><button type="button" id="copyCoords" aria-label="Скопировать координаты">Скопировать</button></dd></div>
         </dl>
         <div class="cta">
           <a class="btn primary" href="{WA}" target="_blank" rel="noopener">Написать в WhatsApp</a>
           <a class="btn ghost" href="tel:+77012339556">Позвонить</a>
-          <a class="btn ghost" href="https://2gis.kz/astana/firm/70000001018103679" target="_blank" rel="noopener">Маршрут в 2ГИС</a>
-          <a class="btn ghost" href="https://www.instagram.com/mamontenok_astana" target="_blank" rel="noopener">Instagram</a>
+        </div>
+        <div class="routes"><span>Построить маршрут:</span>
+          <a href="https://2gis.kz/astana/firm/70000001018103679" target="_blank" rel="noopener">2ГИС</a>
+          <a href="https://yandex.kz/maps/?pt=71.499773,51.150876&amp;z=17&amp;l=map" target="_blank" rel="noopener">Яндекс Карты</a>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=51.150876,71.499773" target="_blank" rel="noopener">Google Maps</a>
         </div>
       </div>
-      <div class="contact-art" data-mammoth="220"></div>
     </div>
   </div>
 </section>
